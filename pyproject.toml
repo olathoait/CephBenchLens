@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cephbenchlens"
+version = "0.1.0"
+description = "Offline fio benchmark analysis and comparison for storage engineers"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = []
+classifiers = ["Private :: Do Not Upload"]
+
+[project.urls]
+Repository = "https://github.com/olathoait/CephBenchLens"
+
+[project.scripts]
+cephbenchlens = "cephbenchlens.cli:main"
+
+[tool.setuptools]
+packages = ["cephbenchlens"]
+
+[tool.ruff]
+line-length = 100
