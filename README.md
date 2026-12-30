@@ -4,7 +4,17 @@ An offline command-line tool for comparing storage benchmarks. Feed it fio JSON
 or JSON+ files from Ceph, local disks or other storage. It also summarizes
 individual Ceph historic operation snapshots.
 
-**Preview · 0.1.0** · Python 3.10+ · Standard library at runtime
+[![CI](https://github.com/olathoait/CephBenchLens/actions/workflows/ci.yml/badge.svg)](https://github.com/olathoait/CephBenchLens/actions/workflows/ci.yml)
+[MIT license](LICENSE) · Python 3.10+ · Standard library at runtime
+
+[Download v0.1.0](https://github.com/olathoait/CephBenchLens/releases/tag/v0.1.0) ·
+[Share a result](https://github.com/olathoait/CephBenchLens/issues/new?template=field-feedback.yml)
+
+![HTML report comparing two synthetic mixed 4 KiB workloads](docs/comparison.png)
+
+*Example report from synthetic inputs. The read P99 falls from 2.6 to 1.85 ms.
+The write P99 is shown separately, so improvements in one direction cannot
+hide a regression in the other.*
 
 ## Try the synthetic examples
 
@@ -12,7 +22,7 @@ Clone this repository and run the commands below. No installation, cluster acces
 SSH credentials or fio executable is needed.
 
 ```sh
-git clone https://github.com/olathoait/CephBenchLens.git
+git clone --branch v0.1.0 --depth 1 https://github.com/olathoait/CephBenchLens.git
 cd CephBenchLens
 python3 -m cephbenchlens analyze examples/baseline
 python3 -m cephbenchlens compare examples/baseline examples/tuned
@@ -25,10 +35,51 @@ The mixed 4 KiB example has two simulated concurrent jobs. The baseline should
 show 30,000 read IOPS, 12,200 write IOPS and 2.6 ms read P99. These numbers
 only demonstrate the calculations.
 
-For the installed CLI, create a virtual environment and run
-`python -m pip install .` inside it. Then use `cephbenchlens` in place of
-`python3 -m cephbenchlens`. Building from source needs setuptools. A prebuilt wheel
-can be installed offline with `python -m pip install --no-index --no-deps path/to/package.whl`.
+## Install the CLI
+
+Download the wheel and `SHA256SUMS` from the [release](https://github.com/olathoait/CephBenchLens/releases/tag/v0.1.0).
+From the download directory on Linux or macOS, check the checksum and install
+in an isolated environment. The CLI runs without network access.
+
+```sh
+shasum -a 256 -c SHA256SUMS
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install --no-index --no-deps cephbenchlens-0.1.0-py3-none-any.whl
+cephbenchlens --help
+```
+
+To build from a checkout instead, run `python -m pip install .` in the
+environment. The build requires setuptools 77.0.3 or newer.
+
+## Compare two Ceph RBD runs
+
+Start with existing fio results. For concurrent clients, keep one directory
+per run. In this example both clients used the same 4 KiB mixed workload
+and ran at the same time within each run.
+
+```text
+before/
+  client-1.json
+  client-2.json
+after/
+  client-1.json
+  client-2.json
+```
+
+```sh
+cephbenchlens analyze before --clients
+cephbenchlens compare before after --clients --format html -o rbd-comparison.html
+cephbenchlens compare before after --format csv -o per-client.csv
+```
+
+Open `rbd-comparison.html` locally. Check the read and write rows separately.
+Use the per-client CSV to investigate an outlier. If your files are separate
+repetitions, omit `--clients` from every command to avoid adding their rates.
+
+For an exported historic operations snapshot, run
+`cephbenchlens slowops snapshot.json --min-seconds 1`. The count includes
+operations lasting exactly one second.
 
 ## Input contract
 
@@ -90,4 +141,11 @@ uvx ruff format --check cephbenchlens tests
 uv build --wheel
 ```
 
-The example files are synthetic. Install this preview from source. No PyPI release is required.
+## Feedback and contributions
+
+Did the results match your own calculations? [Share a result or report a problem](https://github.com/olathoait/CephBenchLens/issues/new?template=field-feedback.yml)
+with your tool versions and input format. Use synthetic examples and leave
+out raw logs, credentials and infrastructure identifiers.
+See [contributing](CONTRIBUTING.md) for test and pull request guidance.
+
+Released under the [MIT license](LICENSE).

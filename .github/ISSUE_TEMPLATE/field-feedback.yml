@@ -1,0 +1,39 @@
+name: Report a result or a problem
+description: Share what happened when you used CephBenchLens on a storage workload.
+body:
+  - type: markdown
+    attributes:
+      value: |
+        This form is public. Please omit raw logs, hostnames, addresses, customer names,
+        credentials, file paths, object names and job names. Use synthetic data for examples.
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: CephBenchLens, Python, OS and fio or Ceph versions if known
+    validations:
+      required: true
+  - type: dropdown
+    id: command
+    attributes:
+      label: Command
+      options:
+        - analyze
+        - compare
+        - report
+        - slowops
+        - Installation
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: What were you trying to check, and what did you observe?
+      description: Mention the input format and whether the result matched your expectations.
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Optional reproduction
+      description: Use a command with the bundled examples or a small synthetic input.
